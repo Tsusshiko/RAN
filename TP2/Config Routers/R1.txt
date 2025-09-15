@@ -1,0 +1,200 @@
+Current configuration : 4723 bytes
+!
+! Last configuration change at 20:02:01 UTC Fri Apr 4 2025
+!
+version 15.6
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname Router
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+ethernet lmi ce
+!
+!
+!
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+ip cef    
+no ipv6 cef
+!         
+multilink bundle-name authenticated
+mpls traffic-eng tunnels
+!         
+!         
+!         
+!         
+!         
+redundancy
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+!         
+interface Tunnel1
+ ip unnumbered Loopback0
+ ip load-sharing per-packet
+ tunnel mode mpls traffic-eng
+ tunnel destination 8.8.8.8
+ tunnel mpls traffic-eng priority 7 7
+ tunnel mpls traffic-eng bandwidth 1000
+ tunnel mpls traffic-eng path-option 1 explicit name tun1
+ no routing dynamic
+!         
+interface Tunnel2
+ ip unnumbered Loopback0
+ ip load-sharing per-packet
+ tunnel mode mpls traffic-eng
+ tunnel destination 8.8.8.8
+ tunnel mpls traffic-eng priority 7 7
+ tunnel mpls traffic-eng bandwidth 1000
+ tunnel mpls traffic-eng path-option 1 explicit name tun2
+ no routing dynamic
+!         
+interface GigabitEthernet0/0
+ ip address 10.0.12.1 255.255.255.0
+ shutdown 
+ duplex auto
+ speed auto
+ media-type rj45
+ mpls traffic-eng tunnels
+ mpls ip  
+ ip rsvp bandwidth 1000000
+!         
+interface GigabitEthernet0/1
+ ip address 10.0.31.1 255.255.255.0
+ shutdown 
+ duplex auto
+ speed auto
+ media-type rj45
+ mpls traffic-eng tunnels
+ mpls ip  
+ ip rsvp bandwidth 1000000
+!         
+interface GigabitEthernet0/2
+ bandwidth 1000000
+ ip address 10.0.1.1 255.255.255.0
+ shutdown 
+ duplex auto
+ speed auto
+ media-type rj45
+!         
+interface GigabitEthernet0/3
+ no ip address
+ shutdown 
+ duplex auto
+ speed auto
+ media-type rj45
+!         
+router ospf 1
+ mpls traffic-eng router-id Loopback0
+ mpls traffic-eng area 0
+ router-id 1.1.1.1
+ network 1.1.1.1 0.0.0.0 area 0
+ network 10.0.1.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.255 area 0
+ network 10.0.31.0 0.0.0.255 area 0
+!         
+ip forward-protocol nd
+!         
+!         
+no ip http server
+no ip http secure-server
+ip route 8.8.8.8 255.255.255.255 Tunnel1
+ip route 8.8.8.8 255.255.255.255 Tunnel2
+ip route 10.0.2.0 255.255.255.255 Tunnel1
+ip route 10.0.2.0 255.255.255.255 Tunnel2
+!         
+ip explicit-path name tun1 enable
+ next-address 2.2.2.2
+ next-address 5.5.5.5
+ next-address 7.7.7.7
+!         
+ip explicit-path name tun2 enable
+ next-address 3.3.3.3
+ next-address 4.4.4.4
+ next-address 6.6.6.6
+!         
+!         
+route-map TUNNEL_UDP permit 10
+ match ip address 102
+ set interface Tunnel2
+!         
+route-map TUNNEL_HTTP permit 10
+ match ip address 101
+ set interface Tunnel1
+!         
+!         
+mpls ldp router-id Loopback0 force
+access-list 101 permit tcp any any eq www
+access-list 101 permit tcp any any eq 8080
+access-list 102 permit udp any any range 16384 32767
+!         
+control-plane
+!         
+banner exec ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+banner incoming ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+banner login ^C
+**************************************************************************
+* IOSv is strictly limited to use for evaluation, demonstration and IOS  *
+* education. IOSv is provided as-is and is not supported by Cisco's      *
+* Technical Advisory Center. Any use or disclosure, in whole or in part, *
+* of the IOSv Software or Documentation to any third party for any       *
+* purposes is expressly prohibited except as otherwise authorized by     *
+* Cisco in writing.                                                      *
+**************************************************************************^C
+!         
+line con 0
+line aux 0
+line vty 0 4
+ login    
+ transport input none
+!         
+no scheduler allocate
+!         
+end
+ 
